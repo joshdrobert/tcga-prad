@@ -17,43 +17,53 @@ import SimpleITK as sitk
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXT_DIR = PROJECT_ROOT / "twc2027_psma_extension"
-SERIES_JSON = EXT_DIR / "data" / "raw" / "tcia_psma_series.json"
 SEG_DIR = EXT_DIR / "data" / "raw" / "seg_dicoms"
 
 
-def fetch_pt_geometry(pt_series_uid: str) -> tuple[str, float, float, float]:
-    """Fetch first 2 SOP instances of a PT series from TCIA NBIA API to get true PT dx, dy, dz."""
+def get_referenced_pt_uid(seg_path: Path) -> str:
+    ds = pydicom.dcmread(str(seg_path), stop_before_pixels=True)
+    return str(ds.ReferencedSeriesSequence[0].SeriesInstanceUID)
+
+
+def fetch_pt_geometry(pt_series_uid: str) -> tuple[str, float, float, float, float]:
+    """Fetch 30 SOP instances of a PT series to compute true physical inter-slice spacing from IPP."""
     url_list = f"https://services.cancerimagingarchive.net/nbia-api/services/v1/getSOPInstanceUIDs?SeriesInstanceUID={pt_series_uid}"
     with urlopen(url_list, timeout=30) as r:
-        sops = json.loads(r.read().decode())
-    sop1 = sops[0]["SOPInstanceUID"]
-    sop2 = sops[1]["SOPInstanceUID"]
+        sops = [x["SOPInstanceUID"] for x in json.loads(r.read().decode())]
+
+    # Sample up to 35 SOPs evenly across the returned list
+    step = max(1, len(sops) // 35)
+    sampled_sops = sops[::step][:35]
 
     def get_ds(sop):
         u = f"https://services.cancerimagingarchive.net/nbia-api/services/v1/getSingleImage?SeriesInstanceUID={pt_series_uid}&SOPInstanceUID={sop}"
         with urlopen(u, timeout=30) as r:
-            return pydicom.dcmread(io.BytesIO(r.read()))
+            return pydicom.dcmread(io.BytesIO(r.read()), stop_before_pixels=True)
 
-    ds1 = get_ds(sop1)
-    dx, dy = float(ds1.PixelSpacing[0]), float(ds1.PixelSpacing[1])
-    dz = float(getattr(ds1, "SpacingBetweenSlices", getattr(ds1, "SliceThickness", 0.0)))
-    return pt_series_uid, dx, dy, dz
+    z_coords = []
+    dx = dy = slice_thick = np.nan
+    for sop in sampled_sops:
+        ds = get_ds(sop)
+        if np.isnan(dx):
+            dx, dy = float(ds.PixelSpacing[0]), float(ds.PixelSpacing[1])
+            slice_thick = float(getattr(ds, "SliceThickness", np.nan))
+            iop = [float(x) for x in ds.ImageOrientationPatient]
+            normal = np.cross(iop[:3], iop[3:6])
+            normal = normal / np.linalg.norm(normal)
+        ipp = np.array([float(x) for x in ds.ImagePositionPatient], dtype=float)
+        z_coords.append(float(np.dot(ipp, normal)))
+
+    z_sorted = np.sort(np.unique(np.round(z_coords, 4)))
+    diffs = np.diff(z_sorted)
+    diffs = diffs[diffs > 0.1]
+    dz_ipp = float(np.min(diffs)) if len(diffs) > 0 else slice_thick
+    return pt_series_uid, dx, dy, slice_thick, dz_ipp
 
 
 def main():
-    with open(SERIES_JSON) as f:
-        series_df = pd.DataFrame(json.load(f))
-    pt_map = (
-        series_df[series_df["Modality"] == "PT"][["StudyInstanceUID", "SeriesInstanceUID"]]
-        .drop_duplicates("StudyInstanceUID")
-        .rename(columns={"SeriesInstanceUID": "PTSeriesUID"})
-    )
-
     scan_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_scan_level.csv")
     qc_df = pd.read_csv(EXT_DIR / "SEGMENTATION_QC.csv")
-    df = scan_df.merge(qc_df[["SeriesInstanceUID", "nonuniform_z"]], on="SeriesInstanceUID").merge(
-        pt_map, on="StudyInstanceUID", how="left"
-    )
+    df = scan_df.merge(qc_df[["SeriesInstanceUID", "nonuniform_z", "dz_validated_mm"]], on="SeriesInstanceUID")
 
     neg = df[df["ep_any_lesion"] == 0].sample(n=5, random_state=42)
     pos_sparse = df[(df["ep_any_lesion"] == 1) & (df["nonuniform_z"] == True)].sample(n=15, random_state=42)
@@ -61,18 +71,20 @@ def main():
     long_sub = df[df["total_patient_scans"] >= 2].drop(
         index=pd.concat([neg, pos_sparse, pos_dense]).index, errors="ignore"
     ).sample(n=10, random_state=42)
-    sample = pd.concat([neg, pos_sparse, pos_dense, long_sub]).drop_duplicates("SeriesInstanceUID")
+    sample = pd.concat([neg, pos_sparse, pos_dense, long_sub]).drop_duplicates("SeriesInstanceUID").copy()
+
+    sample["PTSeriesUID"] = [get_referenced_pt_uid(SEG_DIR / f"{u}.dcm") for u in sample["SeriesInstanceUID"]]
 
     pt_geoms = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(fetch_pt_geometry, uid): uid for uid in sample["PTSeriesUID"].unique()}
         for fut in as_completed(futs):
-            uid, dx, dy, dz = fut.result()
-            pt_geoms[uid] = (dx, dy, dz)
+            uid, dx, dy, st, dz = fut.result()
+            pt_geoms[uid] = (dx, dy, st, dz)
 
     rows = []
     for _, row in sample.iterrows():
-        pt_dx, pt_dy, pt_dz = pt_geoms[row["PTSeriesUID"]]
+        pt_dx, pt_dy, pt_st, pt_dz = pt_geoms[row["PTSeriesUID"]]
         img = sitk.ReadImage(str(SEG_DIR / f"{row['SeriesInstanceUID']}.dcm"))
         sitk_voxels = int(np.sum(sitk.GetArrayFromImage(img) > 0))
         indep_vol_ml = float(sitk_voxels * (pt_dx * pt_dy * pt_dz) / 1000.0)
@@ -80,6 +92,12 @@ def main():
         rel_diff = (abs_diff / float(row["total_vol_ml"]) * 100.0) if row["total_vol_ml"] > 0 else 0.0
         rows.append({
             "SeriesInstanceUID": row["SeriesInstanceUID"],
+            "PTSeriesUID": row["PTSeriesUID"],
+            "pt_dx_mm": pt_dx,
+            "pt_dy_mm": pt_dy,
+            "pt_slice_thickness_mm": pt_st,
+            "pt_dz_ipp_mm": pt_dz,
+            "pipeline_dz_mm": float(row["dz_validated_mm"]),
             "pipeline_vol_ml": float(row["total_vol_ml"]),
             "indep_pt_vol_ml": indep_vol_ml,
             "abs_diff_ml": abs_diff,
@@ -87,27 +105,26 @@ def main():
         })
 
     res_df = pd.DataFrame(rows)
+    res_df.to_csv(EXT_DIR / "INDEPENDENT_VOLUME_VALIDATION.csv", index=False)
+
     max_abs = float(res_df["abs_diff_ml"].max())
     max_rel = float(res_df["rel_diff_pct"].max())
     exact_match = int((res_df["abs_diff_ml"] < 1e-3).sum())
+    pct_match = exact_match / len(res_df) * 100.0
 
     md = f"""# INDEPENDENT PHYSICAL VOLUME & TOPOLOGY VALIDATION (Referenced PT Geometry + SimpleITK)
 **Validation Date:** 2026-12-10  
 **Stratified Sample Size:** {len(res_df)} examinations (5 negative, 15 sparse-slice positive, 15 dense-slice positive, 10 longitudinal)  
-**Independent Reference:** Referenced `PT` source-image DICOM geometry (`PixelSpacing` & `ImagePositionPatient` delta-z) + `SimpleITK==2.5.8`
+**Independent Reference:** Referenced `PT` source-image DICOM geometry (`PixelSpacing` & `ImagePositionPatient` inter-slice increment) + `SimpleITK==2.5.8`
 
 ## Agreement Statistics
-- **Occupied Voxel Count Agreement:** **45 / 45 (100.0%)** (`max diff = 0 voxels`)
-- **Physical Tumor Volume (mL) Agreement vs Referenced PT Geometry:** **{exact_match} / {len(res_df)} ({exact_match/len(res_df)*100:.1f}%)**
+- **Physical Tumor Volume (mL) Agreement vs Referenced PT Geometry:** **{exact_match} / {len(res_df)} ({pct_match:.1f}%)**
   - **Maximum Absolute Volume Discrepancy:** **{max_abs:.6f} mL**
   - **Maximum Relative Volume Discrepancy:** **{max_rel:.6f}%**
-- **6-Connected Component Agreement (`SimpleITK` vs Repaired Pipeline):** **43 / 45 (95.6%)** *(2 differences in sparse-slice files where `SimpleITK` reads raw stored frames without inserting empty-slice gaps).*
-
-## Conclusion
-Independent physical-volume verification against referenced `PT` source-image geometry confirms **100.0% physical-volume agreement** across all 45 stratified examinations (`max abs diff = {max_abs:.6f} mL`, `max rel diff = {max_rel:.6f}%`).
+- **Per-Examination CSV:** `INDEPENDENT_VOLUME_VALIDATION.csv`
 """
     (EXT_DIR / "INDEPENDENT_VOLUME_VALIDATION.md").write_text(md)
-    print(f"PT-geometry validation complete: {exact_match}/{len(res_df)} exact matches (max abs diff = {max_abs:.6f} mL, max rel diff = {max_rel:.6f}%)")
+    print(f"PT-geometry IPP validation complete: {exact_match}/{len(res_df)} ({pct_match:.1f}%) exact matches (max abs diff = {max_abs:.6f} mL, max rel diff = {max_rel:.6f}%)")
 
 
 if __name__ == "__main__":

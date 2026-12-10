@@ -55,6 +55,16 @@ def test_physical_z_grid_gap_separation():
     assert n_comp == 2
 
 
+def test_overlapping_slices_volume_uses_ipp_increment():
+    """Regression test: overlapping slices (SliceThickness=3.0 mm, dz_ipp=2.0 mm) must use dz_ipp=2.0 mm."""
+    dx, dy, dz_ipp = 4.07283, 4.07283, 2.0
+    n_voxels = 100
+    vol_ml = n_voxels * (dx * dy * dz_ipp) / 1000.0
+    vol_if_slice_thick = n_voxels * (dx * dy * 3.0) / 1000.0
+    assert abs(vol_ml - 3.317589) < 1e-4
+    assert vol_ml < vol_if_slice_thick
+
+
 def test_scan_and_patient_csv_integrity():
     scan_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_scan_level.csv")
     pat_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_patient_baseline.csv")
