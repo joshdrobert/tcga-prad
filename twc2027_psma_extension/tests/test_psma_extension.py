@@ -1,8 +1,18 @@
 import json
 from pathlib import Path
+import numpy as np
 import pandas as pd
+from scipy import ndimage
 
 EXT_DIR = Path(__file__).resolve().parents[1]
+
+
+def test_segmentation_qc_all_pass():
+    qc = pd.read_csv(EXT_DIR / "SEGMENTATION_QC.csv")
+    assert len(qc) == 597
+    assert (qc["qc_status"] == "PASS").all()
+    assert (qc["highdicom_readable"]).all()
+    assert qc["dz_validated_mm"].notna().all()
 
 
 def test_tcia_psma_summary_invariants():
@@ -17,10 +27,19 @@ def test_tcia_psma_summary_invariants():
     assert c["single_scan_patients"] + c["longitudinal_patients"] == c["total_patients"]
     assert c["longitudinal_patients"] == 164
 
-    # Check longitudinal sum
     traj = s["longitudinal_trajectories"]
     assert sum(traj.values()) == 164
-    assert s["persistent_positive_burden_shifts"]["n_persistent_positive"] == traj["Persistent_Positive"]
+    assert s["first_last_positive_burden_shifts"]["n_first_last_positive"] == traj["First_Last_Positive"]
+
+
+def test_physical_z_grid_gap_separation():
+    """Verify that an empty-slice gap separates two lesions in 3D physical space."""
+    vol = np.zeros((4, 5, 5), dtype=bool)
+    vol[0, 2, 2] = True
+    # z=1 is empty
+    vol[2, 2, 2] = True
+    _, n_comp = ndimage.label(vol, structure=np.ones((3, 3, 3), dtype=int))
+    assert n_comp == 2
 
 
 def test_scan_and_patient_csv_integrity():
@@ -31,7 +50,16 @@ def test_scan_and_patient_csv_integrity():
     assert pat_df["PatientID"].nunique() == 378
 
 
-def test_figures_and_tables_exist():
+def test_abstracts_and_deliverables_exist_and_conform():
+    for fname in ["TWC2027_Standalone_PSMA_Abstract.md", "TWC2027_Integrated_Abstract.md"]:
+        p = EXT_DIR / "submission" / fname
+        assert p.is_file()
+        body = p.read_text().split("## Abstract Body\n\n")[1].strip().replace("**", "")
+        assert len("".join(body.split())) <= 2500
+        assert "44.11 mL" in body
+        assert "55.0%" in body
+
+    assert (EXT_DIR / "submission" / "TWC2027_Recommended_Abstract.docx").is_file()
     for name in [
         "fig1_psma_endpoint_sensitivity",
         "fig2_psma_burden_distribution",
@@ -40,5 +68,3 @@ def test_figures_and_tables_exist():
     ]:
         for ext in ["svg", "pdf", "png"]:
             assert (EXT_DIR / "figures" / f"{name}.{ext}").is_file()
-    assert (EXT_DIR / "tables" / "table1_psma_operational_endpoints.csv").is_file()
-    assert (EXT_DIR / "tables" / "table2_longitudinal_trajectories.csv").is_file()

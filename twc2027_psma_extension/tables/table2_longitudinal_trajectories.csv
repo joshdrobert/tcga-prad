@@ -1,5 +1,5 @@
 Trajectory,Patients,Pct
-Persistent_Positive,140,85.4
+First_Last_Positive,140,85.4
 Converted_Pos_to_Neg,15,9.1
 Converted_Neg_to_Pos,8,4.9
-Persistent_Negative,1,0.6
+First_Last_Negative,1,0.6

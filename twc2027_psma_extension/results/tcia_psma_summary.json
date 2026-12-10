@@ -10,23 +10,23 @@
     "lesion_positive_baseline_patients": 359
   },
   "tracer_distribution_scans": {
-    "Other/Unspecified": 277,
+    "Unknown/Unspecified": 277,
     "68Ga-PSMA-11": 193,
     "18F-PSMA": 127
   },
   "burden_distribution_positive_scans": {
-    "median_vol_ml": 50.87869720458984,
+    "median_vol_ml": 44.10628051757788,
     "iqr_vol_ml": [
-      6.693235488291149,
-      324.80401040879775
+      5.886552994965433,
+      247.6366554008842
     ],
-    "median_components": 8.0,
-    "iqr_components": [
+    "median_comp_26": 8.0,
+    "iqr_comp_26": [
       2.0,
-      46.5
+      48.0
     ],
-    "max_vol_ml": 3553.5855240400197,
-    "max_components": 273
+    "median_comp_6": 9.0,
+    "median_comp_26_ge01ml": 8.0
   },
   "operational_endpoints_scan_level": {
     "ep_any_lesion": {
@@ -38,53 +38,101 @@
         0.9315125126445881
       ]
     },
-    "ep_multi_lesion_ge2": {
-      "n_positive": 440,
+    "ep_comp_ge2": {
+      "n_positive": 442,
       "n_total": 597,
-      "proportion": 0.7370184254606366,
+      "proportion": 0.7403685092127303,
       "cluster_boot_95ci": [
-        0.6878446310116086,
-        0.7850234030537998
-      ]
-    },
-    "ep_poly_lesion_ge5": {
-      "n_positive": 330,
-      "n_total": 597,
-      "proportion": 0.5527638190954773,
-      "cluster_boot_95ci": [
-        0.49957999999999997,
-        0.6055072185168469
+        0.6904711943035926,
+        0.7882477827978581
       ]
     },
     "ep_vol_ge_5ml": {
-      "n_positive": 425,
+      "n_positive": 414,
       "n_total": 597,
-      "proportion": 0.711892797319933,
+      "proportion": 0.6934673366834171,
       "cluster_boot_95ci": [
-        0.6610722761657287,
-        0.7631602804128942
+        0.6408073128016745,
+        0.7442510771641205
+      ]
+    },
+    "ep_comp_ge5": {
+      "n_positive": 333,
+      "n_total": 597,
+      "proportion": 0.5577889447236181,
+      "cluster_boot_95ci": [
+        0.5044678085843776,
+        0.6119978435176958
       ]
     },
     "ep_vol_ge_20ml": {
-      "n_positive": 324,
+      "n_positive": 318,
       "n_total": 597,
-      "proportion": 0.542713567839196,
+      "proportion": 0.5326633165829145,
       "cluster_boot_95ci": [
-        0.4895112195121951,
-        0.5979995488646427
+        0.4809341659457901,
+        0.5884408946543597
+      ]
+    }
+  },
+  "operational_endpoints_patient_baseline": {
+    "ep_any_lesion": {
+      "n_positive": 359,
+      "n_total": 378,
+      "proportion": 0.9497354497354498,
+      "boot_95ci": [
+        0.9271825396825397,
+        0.9696428571428568
+      ]
+    },
+    "ep_comp_ge2": {
+      "n_positive": 290,
+      "n_total": 378,
+      "proportion": 0.7671957671957672,
+      "boot_95ci": [
+        0.723478835978836,
+        0.8095238095238095
+      ]
+    },
+    "ep_vol_ge_5ml": {
+      "n_positive": 269,
+      "n_total": 378,
+      "proportion": 0.7116402116402116,
+      "boot_95ci": [
+        0.6613756613756614,
+        0.7566137566137566
+      ]
+    },
+    "ep_comp_ge5": {
+      "n_positive": 210,
+      "n_total": 378,
+      "proportion": 0.5555555555555556,
+      "boot_95ci": [
+        0.5052910052910053,
+        0.6058201058201058
+      ]
+    },
+    "ep_vol_ge_20ml": {
+      "n_positive": 196,
+      "n_total": 378,
+      "proportion": 0.5185185185185185,
+      "boot_95ci": [
+        0.46825396825396826,
+        0.5687830687830688
       ]
     }
   },
   "longitudinal_trajectories": {
-    "Persistent_Positive": 140,
+    "First_Last_Positive": 140,
     "Converted_Pos_to_Neg": 15,
     "Converted_Neg_to_Pos": 8,
-    "Persistent_Negative": 1
+    "First_Last_Negative": 1
   },
-  "persistent_positive_burden_shifts": {
-    "n_persistent_positive": 140,
-    "n_volume_increase_ge50pct": 56,
-    "n_volume_decrease_ge50pct": 27,
-    "pct_with_ge50pct_shift": 0.5928571428571429
+  "first_last_positive_burden_shifts": {
+    "n_first_last_positive": 140,
+    "n_all_scans_positive": 134,
+    "n_volume_increase_ge50pct": 48,
+    "n_volume_decrease_ge50pct": 29,
+    "pct_with_ge50pct_shift": 0.55
   }
 }
