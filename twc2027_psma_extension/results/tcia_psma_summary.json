@@ -1,0 +1,90 @@
+{
+  "cohort_counts": {
+    "total_patients": 378,
+    "total_scans": 597,
+    "single_scan_patients": 214,
+    "longitudinal_patients": 164,
+    "longitudinal_scans": 383,
+    "lesion_positive_scans": 539,
+    "lesion_negative_scans": 58,
+    "lesion_positive_baseline_patients": 359
+  },
+  "tracer_distribution_scans": {
+    "Other/Unspecified": 277,
+    "68Ga-PSMA-11": 193,
+    "18F-PSMA": 127
+  },
+  "burden_distribution_positive_scans": {
+    "median_vol_ml": 50.87869720458984,
+    "iqr_vol_ml": [
+      6.693235488291149,
+      324.80401040879775
+    ],
+    "median_components": 8.0,
+    "iqr_components": [
+      2.0,
+      46.5
+    ],
+    "max_vol_ml": 3553.5855240400197,
+    "max_components": 273
+  },
+  "operational_endpoints_scan_level": {
+    "ep_any_lesion": {
+      "n_positive": 539,
+      "n_total": 597,
+      "proportion": 0.9028475711892797,
+      "cluster_boot_95ci": [
+        0.8722665773912945,
+        0.9315125126445881
+      ]
+    },
+    "ep_multi_lesion_ge2": {
+      "n_positive": 440,
+      "n_total": 597,
+      "proportion": 0.7370184254606366,
+      "cluster_boot_95ci": [
+        0.6878446310116086,
+        0.7850234030537998
+      ]
+    },
+    "ep_poly_lesion_ge5": {
+      "n_positive": 330,
+      "n_total": 597,
+      "proportion": 0.5527638190954773,
+      "cluster_boot_95ci": [
+        0.49957999999999997,
+        0.6055072185168469
+      ]
+    },
+    "ep_vol_ge_5ml": {
+      "n_positive": 425,
+      "n_total": 597,
+      "proportion": 0.711892797319933,
+      "cluster_boot_95ci": [
+        0.6610722761657287,
+        0.7631602804128942
+      ]
+    },
+    "ep_vol_ge_20ml": {
+      "n_positive": 324,
+      "n_total": 597,
+      "proportion": 0.542713567839196,
+      "cluster_boot_95ci": [
+        0.4895112195121951,
+        0.5979995488646427
+      ]
+    }
+  },
+  "longitudinal_trajectories": {
+    "Persistent_Positive": 140,
+    "Converted_Pos_to_Neg": 15,
+    "Converted_Neg_to_Pos": 8,
+    "Persistent_Negative": 1
+  },
+  "persistent_positive_burden_shifts": {
+    "n_persistent_positive": 140,
+    "n_volume_increase_ge50pct": 56,
+    "n_volume_decrease_ge50pct": 27,
+    "pct_with_ge50pct_shift": 0.5928571428571429
+  }
+}

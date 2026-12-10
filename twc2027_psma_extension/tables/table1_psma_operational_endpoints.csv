@@ -1,0 +1,6 @@
+Operational_Endpoint,Positive_Scans,Total_Scans,Proportion_Pct,Cluster_Boot_95CI_Low_Pct,Cluster_Boot_95CI_High_Pct
+Any PSMA-Avid Lesion (>0 mL),539,597,90.3,87.2,93.2
+Multi-Lesion (>=2 Components),440,597,73.7,68.8,78.5
+Tumor Volume >= 5.0 mL,425,597,71.2,66.1,76.3
+Polymetastatic (>=5 Components),330,597,55.3,50.0,60.6
+High Tumor Volume >= 20.0 mL,324,597,54.3,49.0,59.8

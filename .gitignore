@@ -20,3 +20,8 @@ data_raw/thumbnails_256/*
 !data_raw/thumbnails_256/.gitkeep
 data_raw/ham10000_kaggle/*
 !data_raw/ham10000_kaggle/.gitkeep
+
+# Large medical imaging datasets
+twc2027_psma_extension/data/raw/seg_dicoms/
+twc2027_psma_extension/data/raw/*.zip
+twc2027_psma_extension/data/raw/*.dcm

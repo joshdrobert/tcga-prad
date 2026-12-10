@@ -1,0 +1,4 @@
+# EXECUTIVE SUMMARY: TWC2027 PSMA PET/CT EXTENSION
+- **TCGA-PRAD (Complementary Cohort):** $N=187$ paired clinical+RNA; endpoint reversal confirmed ($\Delta\text{AUROC}$ $+0.0917 \to -0.0153$; contrast $+0.1070$, 95% CI $+0.0111$ to $+0.2013$).
+- **TCIA PSMA-PET-CT-Lesions (Primary Imaging Cohort):** $N=378$ patients, $597$ scans ($539$ positive, $90.3\%$). Operational endpoint choice shifts positivity from $90.3\%$ (any lesion) to $55.3\%$ ($\ge 5$ lesions) or $54.3\%$ ($\ge 20$ mL). Among $140$ persistently positive longitudinal patients, $59.3\%$ ($83/140$) had $\ge 50\%$ tumor volume shifts masked by binary positivity.
+- **GO/NO-GO Recommendation:** **GO for TWC2027 Reconsideration** (directly addresses the committee's PSMA imaging critique with real, audited $N=597$ PSMA PET/CT data).
