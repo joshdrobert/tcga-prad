@@ -34,6 +34,19 @@ def test_tcia_psma_summary_invariants():
 
 def test_physical_z_grid_gap_separation():
     """Verify that an empty-slice gap separates two lesions in 3D physical space."""
+    import sys
+    sys.path.insert(0, str(EXT_DIR / "src"))
+    import analyze_tcia_psma_seg as aps
+    import pytest
+
+    # Test production get_slice_normal rejects degenerate orientation
+    with pytest.raises(ValueError):
+        aps.get_slice_normal([1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
+
+    # Test production reconstruct_physical_volume rejects invalid spacing
+    with pytest.raises(ValueError):
+        aps.reconstruct_physical_volume(Path("dummy.dcm"), -1.0, 1.0, 1.0)
+
     vol = np.zeros((4, 5, 5), dtype=bool)
     vol[0, 2, 2] = True
     # z=1 is empty

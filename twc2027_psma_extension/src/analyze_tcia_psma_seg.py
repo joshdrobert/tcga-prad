@@ -60,25 +60,30 @@ def parse_age(age_str) -> float:
 
 
 def get_slice_normal(iop: list[float]) -> np.ndarray:
+    if len(iop) != 6:
+        raise ValueError(f"Expected 6 elements in ImageOrientationPatient, got {len(iop)}")
     row_cos = np.array(iop[:3], dtype=float)
     col_cos = np.array(iop[3:6], dtype=float)
     normal = np.cross(row_cos, col_cos)
     norm = np.linalg.norm(normal)
-    return normal / norm if norm > 0 else np.array([0.0, 0.0, 1.0])
+    if norm < 1e-6:
+        raise ValueError("Invalid/degenerate ImageOrientationPatient: cross product norm is zero")
+    return normal / norm
 
 
 def reconstruct_physical_volume(dcm_path: Path, dx: float, dy: float, dz: float) -> np.ndarray:
     """Reconstruct 3D binary mask on a uniform physical z-grid."""
+    if dx <= 0 or dy <= 0 or dz <= 0:
+        raise ValueError(f"Invalid voxel spacing: dx={dx}, dy={dy}, dz={dz}")
     seg = hd.seg.segread(str(dcm_path))
     arr = seg.pixel_array
     if arr.ndim == 2:
         arr = arr[np.newaxis, :, :]
 
-    iop = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
     try:
         iop = [float(x) for x in seg.SharedFunctionalGroupsSequence[0].PlaneOrientationSequence[0].ImageOrientationPatient]
-    except Exception:
-        pass
+    except Exception as e:
+        raise ValueError(f"Missing ImageOrientationPatient in {dcm_path.name}: {e}")
     normal = get_slice_normal(iop)
 
     z_coords = []
