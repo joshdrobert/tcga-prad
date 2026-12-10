@@ -65,6 +65,16 @@ def test_overlapping_slices_volume_uses_ipp_increment():
     assert vol_ml < vol_if_slice_thick
 
 
+def test_subsampling_can_double_apparent_dz_and_complete_sampling_recovers():
+    """Regression test: subsampling every 2nd slice yields 2*dz; complete sampling recovers true dz."""
+    z_all = np.arange(0.0, 20.0, 2.0)  # true dz = 2.0 mm
+    z_sub = z_all[::2]  # every 2nd slice -> apparent dz = 4.0 mm
+    dz_sub = float(np.min(np.diff(z_sub)))
+    dz_full = float(np.min(np.diff(z_all)))
+    assert dz_sub == 4.0
+    assert dz_full == 2.0
+
+
 def test_scan_and_patient_csv_integrity():
     scan_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_scan_level.csv")
     pat_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_patient_baseline.csv")

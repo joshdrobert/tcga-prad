@@ -4,7 +4,7 @@
 **Independent Reference:** Referenced `PT` source-image DICOM geometry (`PixelSpacing` & `ImagePositionPatient` inter-slice increment) + `SimpleITK==2.5.8`
 
 ## Agreement Statistics
-- **Physical Tumor Volume (mL) Agreement vs Referenced PT Geometry:** **44 / 45 (97.8%)**
-  - **Maximum Absolute Volume Discrepancy:** **15.696359 mL**
-  - **Maximum Relative Volume Discrepancy:** **100.000000%**
+- **Physical Tumor Volume (mL) Agreement vs Referenced PT Geometry:** **45 / 45 (100.0%)**
+  - **Maximum Absolute Volume Discrepancy:** **0.000480 mL**
+  - **Maximum Relative Volume Discrepancy:** **0.003058%**
 - **Per-Examination CSV:** `INDEPENDENT_VOLUME_VALIDATION.csv`

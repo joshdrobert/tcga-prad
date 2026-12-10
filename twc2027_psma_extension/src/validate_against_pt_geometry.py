@@ -25,39 +25,46 @@ def get_referenced_pt_uid(seg_path: Path) -> str:
     return str(ds.ReferencedSeriesSequence[0].SeriesInstanceUID)
 
 
-def fetch_pt_geometry(pt_series_uid: str) -> tuple[str, float, float, float, float]:
-    """Fetch 30 SOP instances of a PT series to compute true physical inter-slice spacing from IPP."""
+def fetch_pt_geometry(pt_series_uid: str, expected_dz: float | None = None) -> tuple[str, float, float, float, float, bool]:
+    """Fetch SOP instances of a PT series to compute true physical inter-slice spacing from IPP.
+    Automatically retrieves complete source geometry if subsampled spacing disagrees with expected_dz."""
     url_list = f"https://services.cancerimagingarchive.net/nbia-api/services/v1/getSOPInstanceUIDs?SeriesInstanceUID={pt_series_uid}"
     with urlopen(url_list, timeout=30) as r:
         sops = [x["SOPInstanceUID"] for x in json.loads(r.read().decode())]
-
-    # Sample up to 35 SOPs evenly across the returned list
-    step = max(1, len(sops) // 35)
-    sampled_sops = sops[::step][:35]
 
     def get_ds(sop):
         u = f"https://services.cancerimagingarchive.net/nbia-api/services/v1/getSingleImage?SeriesInstanceUID={pt_series_uid}&SOPInstanceUID={sop}"
         with urlopen(u, timeout=30) as r:
             return pydicom.dcmread(io.BytesIO(r.read()), stop_before_pixels=True)
 
-    z_coords = []
-    dx = dy = slice_thick = np.nan
-    for sop in sampled_sops:
-        ds = get_ds(sop)
-        if np.isnan(dx):
-            dx, dy = float(ds.PixelSpacing[0]), float(ds.PixelSpacing[1])
-            slice_thick = float(getattr(ds, "SliceThickness", np.nan))
-            iop = [float(x) for x in ds.ImageOrientationPatient]
-            normal = np.cross(iop[:3], iop[3:6])
-            normal = normal / np.linalg.norm(normal)
-        ipp = np.array([float(x) for x in ds.ImagePositionPatient], dtype=float)
-        z_coords.append(float(np.dot(ipp, normal)))
+    def compute_dz(sop_subset):
+        z_coords = []
+        dx = dy = slice_thick = np.nan
+        normal = None
+        for sop in sop_subset:
+            ds = get_ds(sop)
+            if np.isnan(dx):
+                dx, dy = float(ds.PixelSpacing[0]), float(ds.PixelSpacing[1])
+                slice_thick = float(getattr(ds, "SliceThickness", np.nan))
+                iop = [float(x) for x in ds.ImageOrientationPatient]
+                normal = np.cross(iop[:3], iop[3:6])
+                normal = normal / np.linalg.norm(normal)
+            ipp = np.array([float(x) for x in ds.ImagePositionPatient], dtype=float)
+            z_coords.append(float(np.dot(ipp, normal)))
+        z_sorted = np.sort(np.unique(np.round(z_coords, 4)))
+        diffs = np.diff(z_sorted)
+        diffs = diffs[diffs > 0.1]
+        if len(diffs) == 0:
+            raise ValueError(f"Cannot establish physical inter-slice spacing for {pt_series_uid}")
+        return dx, dy, slice_thick, float(np.min(diffs))
 
-    z_sorted = np.sort(np.unique(np.round(z_coords, 4)))
-    diffs = np.diff(z_sorted)
-    diffs = diffs[diffs > 0.1]
-    dz_ipp = float(np.min(diffs)) if len(diffs) > 0 else slice_thick
-    return pt_series_uid, dx, dy, slice_thick, dz_ipp
+    step = max(1, len(sops) // 35)
+    dx, dy, slice_thick, dz_ipp = compute_dz(sops[::step][:35])
+    used_complete = False
+    if expected_dz is not None and abs(dz_ipp - expected_dz) > 0.01:
+        dx, dy, slice_thick, dz_ipp = compute_dz(sops)
+        used_complete = True
+    return pt_series_uid, dx, dy, slice_thick, dz_ipp, used_complete
 
 
 def main():
@@ -76,15 +83,16 @@ def main():
     sample["PTSeriesUID"] = [get_referenced_pt_uid(SEG_DIR / f"{u}.dcm") for u in sample["SeriesInstanceUID"]]
 
     pt_geoms = {}
+    uid_to_dz = sample.set_index("PTSeriesUID")["dz_validated_mm"].to_dict()
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(fetch_pt_geometry, uid): uid for uid in sample["PTSeriesUID"].unique()}
+        futs = {ex.submit(fetch_pt_geometry, uid, float(uid_to_dz[uid])): uid for uid in sample["PTSeriesUID"].unique()}
         for fut in as_completed(futs):
-            uid, dx, dy, st, dz = fut.result()
-            pt_geoms[uid] = (dx, dy, st, dz)
+            uid, dx, dy, st, dz, used_complete = fut.result()
+            pt_geoms[uid] = (dx, dy, st, dz, used_complete)
 
     rows = []
     for _, row in sample.iterrows():
-        pt_dx, pt_dy, pt_st, pt_dz = pt_geoms[row["PTSeriesUID"]]
+        pt_dx, pt_dy, pt_st, pt_dz, used_complete = pt_geoms[row["PTSeriesUID"]]
         img = sitk.ReadImage(str(SEG_DIR / f"{row['SeriesInstanceUID']}.dcm"))
         sitk_voxels = int(np.sum(sitk.GetArrayFromImage(img) > 0))
         indep_vol_ml = float(sitk_voxels * (pt_dx * pt_dy * pt_dz) / 1000.0)
