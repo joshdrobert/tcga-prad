@@ -4,7 +4,10 @@
     "within_5pp_n": 16,
     "within_10pp_n": 30,
     "within_20pp_n": 51,
-    "median_dist_pp": 29.0
+    "median_dist_pp": 29.0,
+    "mc10_disagree_le_5pp_pct": 42.4,
+    "mc10_disagree_5_to_10pp_pct": 27.2,
+    "mc10_disagree_gt_10pp_pct": 3.3
   },
   "correlated_errors": [
     {
@@ -169,5 +172,17 @@
       "Differential_FU_Disagree_N": 7,
       "Differential_FU_Disagree_Pct": 5.0
     }
-  ]
+  ],
+  "paired_diff_cis": {
+    "dilate_4mm": {
+      "diff_pp": 16.4,
+      "ci95_low_pp": 8.6,
+      "ci95_high_pp": 24.3
+    },
+    "erode_4mm": {
+      "diff_pp": 21.4,
+      "ci95_low_pp": 12.9,
+      "ci95_high_pp": 30.0
+    }
+  }
 }

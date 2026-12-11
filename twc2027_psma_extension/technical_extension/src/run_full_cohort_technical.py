@@ -75,16 +75,22 @@ def main():
     # 2. Partially correlated Gaussian errors (SD=10% and 20%, rho in [0, 0.25, 0.5, 0.75, 1.0])
     rng = np.random.RandomState(RANDOM_SEED)
     corr_rows = []
+    patient_mc_10_rho0 = None
     for sd in [0.10, 0.20]:
         for rho in [0.0, 0.25, 0.50, 0.75, 1.0]:
             rates = []
+            pat_dis = np.zeros(len(v1), dtype=float)
             for _ in range(1500):
                 z1 = rng.normal(0, 1, len(v1))
                 z2 = rho * z1 + np.sqrt(max(1.0 - rho**2, 0.0)) * rng.normal(0, 1, len(v1))
                 e1 = np.clip(1.0 + sd * z1, 0.05, 5.0)
                 e2 = np.clip(1.0 + sd * z2, 0.05, 5.0)
                 rel_mc = (v2 * e2 - v1 * e1) / (v1 * e1)
-                rates.append(np.mean(classify_recip_vol(rel_mc) != cls_ref))
+                dis = (classify_recip_vol(rel_mc) != cls_ref)
+                rates.append(np.mean(dis))
+                pat_dis += dis
+            if sd == 0.10 and rho == 0.0:
+                patient_mc_10_rho0 = pat_dis / 1500.0
             corr_rows.append({
                 "SD_Pct": int(sd * 100), "Rho": rho,
                 "Mean_Disagree_Pct": round(float(np.mean(rates)) * 100, 1),
@@ -92,6 +98,10 @@ def main():
                 "Sim_Int_High": round(float(np.percentile(rates, 97.5)) * 100, 1),
             })
     pd.DataFrame(corr_rows).to_csv(TAB_DIR / "table3_correlated_error_sensitivity.csv", index=False)
+
+    prox_stats["mc10_disagree_le_5pp_pct"] = round(float(np.mean(patient_mc_10_rho0[dist_pp <= 5.0])) * 100, 1)
+    prox_stats["mc10_disagree_5_to_10pp_pct"] = round(float(np.mean(patient_mc_10_rho0[(dist_pp > 5.0) & (dist_pp <= 10.0)])) * 100, 1)
+    prox_stats["mc10_disagree_gt_10pp_pct"] = round(float(np.mean(patient_mc_10_rho0[dist_pp > 10.0])) * 100, 1)
 
     # 3. Full 140-patient (280-scan) spatial perturbations
     scan_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_scan_level.csv")
@@ -110,17 +120,20 @@ def main():
         ("omit_1.0ml", "omit", 1.0),
     ]
 
-    # Preload 280 masks once for speed
+    # Preload 280 masks once for speed & verify against scan_df
     masks = {}
     for pid in fl["PatientID"]:
         g = scan_df[scan_df["PatientID"] == pid].sort_values(["study_date_dt", "StudyInstanceUID"])
         for tag, s in [("first", g.iloc[0]), ("last", g.iloc[-1])]:
             dcm_path = EXT_DIR / "data" / "raw" / "seg_dicoms" / f"{s['SeriesInstanceUID']}.dcm"
             vol = aps.reconstruct_physical_volume(dcm_path, s["dx_mm"], s["dy_mm"], s["dz_validated_mm"])
+            vox_ml = (float(s["dx_mm"]) * float(s["dy_mm"]) * float(s["dz_validated_mm"])) / 1000.0
+            assert abs(float(np.sum(vol) * vox_ml) - float(s["total_vol_ml"])) < 1e-4
             masks[(pid, tag)] = (vol, float(s["dx_mm"]), float(s["dy_mm"]), float(s["dz_validated_mm"]))
 
     # Precompute EDT once per mask (3x faster) and run all 9 perturbation configs
     pert_data = {name: {"cons_dis": [], "diff_fu_dis": [], "zero_base": 0, "dices": []} for name, _, _ in pert_configs}
+    patient_pert_rows = []
 
     for pid in fl["PatientID"]:
         v1_m, dx1, dy1, dz1 = masks[(pid, "first")]
@@ -157,9 +170,37 @@ def main():
 
             if v1_p == 0.0:
                 pert_data[name]["zero_base"] += 1
+                cons_flag = np.nan
             else:
                 c_cons = int(classify_recip_vol(np.array([(v2_p - v1_p) / v1_p]))[0])
-                pert_data[name]["cons_dis"].append(int(c_cons != c_o))
+                cons_flag = int(c_cons != c_o)
+                pert_data[name]["cons_dis"].append(cons_flag)
+
+            patient_pert_rows.append({
+                "PatientID": pid, "Perturbation": name,
+                "v1_orig_ml": v1_o, "v2_orig_ml": v2_o,
+                "v1_pert_ml": v1_p, "v2_pert_ml": v2_p,
+                "dice_first": float(d1), "dice_last": float(d2),
+                "cls_orig": c_o,
+                "disagree_consistent": cons_flag,
+                "disagree_diff_fu": int(c_diff != c_o),
+                "zero_baseline_excluded": int(v1_p == 0.0),
+            })
+
+    pd.DataFrame(patient_pert_rows).to_csv(TAB_DIR / "table5_full_cohort_perturbation_patients.csv", index=False)
+
+    # Paired bootstrap 95% CIs for differential vs consistent (dilate_4mm, erode_4mm)
+    paired_cis = {}
+    for pname in ["dilate_4mm", "erode_4mm"]:
+        d_arr = np.array(pert_data[pname]["diff_fu_dis"], dtype=float)
+        c_arr = np.array(pert_data[pname]["cons_dis"], dtype=float)
+        diff_arr = d_arr - c_arr
+        boots = [np.mean(rng.choice(diff_arr, size=len(diff_arr), replace=True)) for _ in range(1500)]
+        paired_cis[pname] = {
+            "diff_pp": round(float(np.mean(diff_arr)) * 100, 1),
+            "ci95_low_pp": round(float(np.percentile(boots, 2.5)) * 100, 1),
+            "ci95_high_pp": round(float(np.percentile(boots, 97.5)) * 100, 1),
+        }
 
     pert_summary_rows = []
     for name, _, _ in pert_configs:
@@ -183,9 +224,11 @@ def main():
             "boundary_proximity": prox_stats,
             "correlated_errors": corr_rows,
             "full_cohort_perturbations": pert_summary_rows,
+            "paired_diff_cis": paired_cis,
         }, f, indent=2)
 
     print("Boundary Proximity:", prox_stats)
+    print("Paired Diff CIs:", paired_cis)
     print("\nFull 140-Patient Spatial Perturbations:")
     print(pert_df.to_string(index=False))
 

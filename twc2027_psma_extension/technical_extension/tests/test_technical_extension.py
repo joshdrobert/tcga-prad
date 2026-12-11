@@ -2,10 +2,12 @@ import json
 import sys
 from pathlib import Path
 import numpy as np
+import pandas as pd
 
 TECH_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TECH_DIR / "src"))
 import run_technical_extension as rte
+import run_full_cohort_technical as rfct
 
 
 def test_classify_recip_vol_and_multiplicative_cancellation():
@@ -46,3 +48,19 @@ def test_technical_extension_outputs_and_abstract():
     assert len("".join(body.split())) <= 2500
     assert "10.4%" in body
     assert "0.764" in body
+
+
+def test_full_cohort_erosion_omission_empty_and_patient_csv():
+    """Direct regression tests for physical_erode_mm, omit_small_components, empty masks, and 1,260-row CSV."""
+    empty = np.zeros((4, 4, 4), dtype=bool)
+    assert np.sum(rfct.physical_erode_mm(empty, 2.0, 2.0, 2.0, 2.0)) == 0
+    assert np.sum(rfct.omit_small_components(empty, 0.008, 0.1)) == 0
+
+    df_pat = pd.read_csv(TECH_DIR / "tables" / "table5_full_cohort_perturbation_patients.csv")
+    assert len(df_pat) == 140 * 9
+
+    with open(TECH_DIR / "results" / "full_technical_summary.json") as f:
+        fs = json.load(f)
+    assert fs["boundary_proximity"]["mc10_disagree_le_5pp_pct"] > fs["boundary_proximity"]["mc10_disagree_gt_10pp_pct"]
+    assert fs["paired_diff_cis"]["dilate_4mm"]["diff_pp"] == 16.4
+    assert fs["paired_diff_cis"]["erode_4mm"]["diff_pp"] == 21.4
