@@ -88,6 +88,12 @@ def test_scan_and_patient_csv_integrity():
     assert int(long_df["same_radionuclide"].sum()) == 123
     assert (EXT_DIR / "submission" / "TWC2027_Recommended_Abstract.pdf").is_file()
 
+    with open(EXT_DIR / "results" / "tcia_psma_summary.json") as f:
+        s = json.load(f)
+    assert s["tracer_distribution_scans"] == {"18F": 369, "68Ga": 228}
+    assert s["same_radionuclide_longitudinal"]["n_first_last_positive"] == 111
+    assert s["same_radionuclide_longitudinal"]["n_volume_shift_ge50pct"] == 59
+
 
 def test_abstracts_and_deliverables_exist_and_conform():
     for fname in ["TWC2027_Standalone_PSMA_Abstract.md", "TWC2027_Integrated_Abstract.md"]:

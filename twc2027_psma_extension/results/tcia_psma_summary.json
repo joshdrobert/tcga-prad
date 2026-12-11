@@ -10,9 +10,8 @@
     "lesion_positive_baseline_patients": 359
   },
   "tracer_distribution_scans": {
-    "Unknown/Unspecified": 277,
-    "68Ga-PSMA-11": 193,
-    "18F-PSMA": 127
+    "18F": 369,
+    "68Ga": 228
   },
   "burden_distribution_positive_scans": {
     "median_vol_ml": 44.10628051757788,
@@ -134,5 +133,26 @@
     "n_volume_increase_ge50pct": 48,
     "n_volume_decrease_ge50pct": 29,
     "pct_with_ge50pct_shift": 0.55
+  },
+  "same_radionuclide_longitudinal": {
+    "n_same_radionuclide_patients": 123,
+    "n_diff_radionuclide_patients": 41,
+    "n_first_last_positive": 111,
+    "n_volume_shift_ge50pct": 59,
+    "proportion_ge50pct": 0.5315315315315315,
+    "boot_95ci": [
+      0.44144144144144143,
+      0.6306306306306306
+    ],
+    "baseline_ge5ml_proportion": 0.5272727272727272,
+    "baseline_ge5ml_95ci": [
+      0.43636363636363634,
+      0.6181818181818182
+    ],
+    "baseline_ge10ml_proportion": 0.5098039215686274,
+    "baseline_ge10ml_95ci": [
+      0.4117647058823529,
+      0.6031862745098026
+    ]
   }
 }

@@ -39,6 +39,10 @@ def main():
     tsv = pd.read_csv(TSV_PATH, sep="\t")
     scan_df = pd.read_csv(PROC_DIR / "tcia_psma_scan_level.csv")
 
+    # Drop previously reconciled columns if re-running (idempotency)
+    drop_cols = ["pet_radionuclide", "ct_contrast_agent", "Age_at_Imaging", "pt_manufacturer", "pt_model_name"]
+    scan_df = scan_df.drop(columns=[c for c in drop_cols if c in scan_df.columns])
+
     # Normalize join keys: (PatientID, YYYY-MM-DD)
     tsv["join_date"] = pd.to_datetime(tsv["study_date"]).dt.strftime("%Y-%m-%d")
     scan_df["join_date"] = pd.to_datetime(scan_df["StudyDate"]).dt.strftime("%Y-%m-%d")
@@ -47,13 +51,19 @@ def main():
     assert not scan_df.duplicated(["PatientID", "join_date"]).any(), "Duplicate keys in scan_df!"
 
     merged = scan_df.merge(
-        tsv[["case_identifier_number", "join_date", "pet_radionuclide", "ct_contrast_agent", "Age_at_Imaging"]],
+        tsv[["case_identifier_number", "join_date", "pet_radionuclide", "ct_contrast_agent", "Age_at_Imaging", "Manufacturer", "manufacturer_model_name"]].rename(
+            columns={"Manufacturer": "pt_manufacturer", "manufacturer_model_name": "pt_model_name"}
+        ),
         left_on=["PatientID", "join_date"],
         right_on=["case_identifier_number", "join_date"],
         how="left",
     )
     assert merged["pet_radionuclide"].notna().all(), "Unmatched examinations found!"
     assert len(merged) == 597
+
+    # Update manufacturer/model_name to use authoritative PT device metadata
+    merged["manufacturer"] = merged["pt_manufacturer"]
+    merged["model_name"] = merged["pt_model_name"]
 
     # Save updated scan-level and patient-baseline CSVs
     merged.drop(columns=["case_identifier_number", "join_date"]).to_csv(PROC_DIR / "tcia_psma_scan_level.csv", index=False)
@@ -155,6 +165,25 @@ def main():
 *Note: Between-radionuclide differences are descriptive and may reflect confounding by scanner model, acquisition protocol, and patient case-mix rather than causal tracer effects.*
 """
     (EXT_DIR / "RADIOTRACER_SENSITIVITY_ANALYSIS.md").write_text(rad_md)
+
+    # Update tcia_psma_summary.json with official radionuclide counts and same-radionuclide longitudinal results
+    with open(RES_DIR / "tcia_psma_summary.json") as f:
+        summary = json.load(f)
+    summary["tracer_distribution_scans"] = rad_counts
+    summary["same_radionuclide_longitudinal"] = {
+        "n_same_radionuclide_patients": int(len(same_rad)),
+        "n_diff_radionuclide_patients": int(len(diff_rad)),
+        "n_first_last_positive": int(len(fl_same)),
+        "n_volume_shift_ge50pct": int(fl_same_50.sum()),
+        "proportion_ge50pct": e_s,
+        "boot_95ci": [lo_s, hi_s],
+        "baseline_ge5ml_proportion": e_5,
+        "baseline_ge5ml_95ci": [lo_5, hi_5],
+        "baseline_ge10ml_proportion": e_10,
+        "baseline_ge10ml_95ci": [lo_10, hi_10],
+    }
+    with open(RES_DIR / "tcia_psma_summary.json", "w") as f:
+        json.dump(summary, f, indent=2)
 
 
 if __name__ == "__main__":
