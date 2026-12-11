@@ -173,6 +173,7 @@ def main():
         acq_res[name] = {"n": int(len(sub)), "either_dec30_or_inc20_n": int(arr.sum()), "prop": e, "ci95": [lo, hi]}
 
     # 4. Imaging interval analysis
+    consec_df = pd.DataFrame(consec_rows)
     rho_abs, p_abs = stats.spearmanr(fl_pos["elapsed_days"], fl_pos["delta_vol_ml"].abs())
     rho_rel, p_rel = stats.spearmanr(fl_pos["elapsed_days"], fl_pos["rel_vol_change"].abs())
     interval_res = {
@@ -188,7 +189,6 @@ def main():
     }
 
     # 5. Consecutive-scan pairs & >=3-scan trajectories
-    consec_df = pd.DataFrame(consec_rows)
     consec_pos = consec_df[consec_df["both_pos"] == 1].copy()
     consec_pos["either_recip"] = ((consec_pos["dec_30"] == 1) | (consec_pos["inc_20"] == 1)).astype(int)
     ce, clo, chi = cluster_boot_ci(consec_pos, "either_recip")

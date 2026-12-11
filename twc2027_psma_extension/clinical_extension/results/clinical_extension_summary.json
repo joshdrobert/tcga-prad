@@ -7,6 +7,11 @@
       "ci95": [
         0.20714285714285716,
         0.36428571428571427
+      ],
+      "median_abs_delta_ml": -58.688717392100365,
+      "iqr_abs_delta_ml": [
+        -224.62378612026885,
+        -5.803160922538423
       ]
     },
     "inc_20pct": {
@@ -15,6 +20,11 @@
       "ci95": [
         0.40714285714285714,
         0.5714285714285714
+      ],
+      "median_abs_delta_ml": 163.1921951271582,
+      "iqr_abs_delta_ml": [
+        45.533906853430494,
+        445.7570434570287
       ]
     },
     "either_dec30_or_inc20": {
@@ -36,7 +46,7 @@
         0.8378378378378378
       ]
     },
-    "same_scanner": {
+    "same_scanner_model": {
       "n": 92,
       "either_dec30_or_inc20_n": 78,
       "prop": 0.8478260869565217,
@@ -45,7 +55,7 @@
         0.9130434782608695
       ]
     },
-    "same_rad_and_scanner": {
+    "same_rad_and_scanner_model": {
       "n": 74,
       "either_dec30_or_inc20_n": 62,
       "prop": 0.8378378378378378,
@@ -53,17 +63,58 @@
         0.7567567567567568,
         0.918918918918919
       ]
+    },
+    "interval_le_180d": {
+      "n": 87,
+      "either_dec30_or_inc20_n": 66,
+      "prop": 0.7586206896551724,
+      "ci95": [
+        0.6666666666666666,
+        0.8390804597701149
+      ]
+    },
+    "interval_gt_180d": {
+      "n": 53,
+      "either_dec30_or_inc20_n": 43,
+      "prop": 0.8113207547169812,
+      "ci95": [
+        0.7169811320754716,
+        0.9056603773584906
+      ]
+    },
+    "baseline_lt_10ml": {
+      "n": 25,
+      "either_dec30_or_inc20_n": 22,
+      "prop": 0.88,
+      "ci95": [
+        0.72,
+        1.0
+      ]
+    },
+    "baseline_ge_10ml": {
+      "n": 115,
+      "either_dec30_or_inc20_n": 87,
+      "prop": 0.7565217391304347,
+      "ci95": [
+        0.6782608695652174,
+        0.8260869565217391
+      ]
     }
   },
   "imaging_intervals": {
-    "median_days": 156.0,
-    "iqr_days": [
+    "first_last_median_days": 156.0,
+    "first_last_iqr_days": [
       133.0,
       387.75
     ],
-    "range_days": [
+    "first_last_range_days": [
       81.0,
       2338.0
+    ],
+    "consecutive_pair_median_days": 173.0,
+    "consecutive_pair_iqr_days": [
+      133.0,
+      382.5
     ],
     "spearman_days_vs_abs_delta_rho": -0.39985653840125657,
     "spearman_days_vs_abs_delta_p": 9.855080286616262e-07,
@@ -83,7 +134,7 @@
   "trajectories_ge3_scans": {
     "n_patients": 26,
     "n_direction_reversals": 13,
-    "n_fl_quiet_with_intermediate_shift": 0,
+    "n_fl_quiet_with_intermediate_shift": 1,
     "median_peak_to_trough_ml": 8.08662280183875
   }
 }
