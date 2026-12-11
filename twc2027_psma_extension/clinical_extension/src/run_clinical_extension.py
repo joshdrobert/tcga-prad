@@ -58,13 +58,13 @@ def main():
         g = g.sort_values(["study_date_dt", "StudyInstanceUID"]).reset_index(drop=True)
         first, last = g.iloc[0], g.iloc[-1]
         elapsed_days = float((last["study_date_dt"] - first["study_date_dt"]).days)
-        same_scanner = (first["model_name"] == last["model_name"])
+        same_scanner_model = (first["model_name"] == last["model_name"])
         same_rad = (first["pet_radionuclide"] == last["pet_radionuclide"])
         pat_meta.append({
             "PatientID": pid,
             "elapsed_days": elapsed_days,
-            "same_scanner": same_scanner,
-            "same_rad_and_scanner": same_rad and same_scanner,
+            "same_scanner_model": same_scanner_model,
+            "same_rad_and_scanner_model": same_rad and same_scanner_model,
         })
 
         # Consecutive pairs
@@ -85,7 +85,7 @@ def main():
                 "inc_20": int(both_pos and rel >= 0.20),
                 "days": float((s2["study_date_dt"] - s1["study_date_dt"]).days),
                 "same_rad": (s1["pet_radionuclide"] == s2["pet_radionuclide"]),
-                "same_scanner": (s1["model_name"] == s2["model_name"]),
+                "same_scanner_model": (s1["model_name"] == s2["model_name"]),
             })
 
         # >=3-scan trajectories
@@ -95,7 +95,7 @@ def main():
             diffs = np.diff(vols)
             has_reversal = bool(np.any(diffs > 0) and np.any(diffs < 0))
             fl_rel = (vols[-1] - vols[0]) / vols[0]
-            fl_quiet = abs(fl_rel) < 0.20
+            fl_quiet = (-0.30 < fl_rel < 0.20)
             inter_30_dec = bool(np.any(rels[1:-1] <= -0.30))
             inter_20_inc = bool(np.any(rels[1:-1] >= 0.20))
             traj3_rows.append({
@@ -118,10 +118,25 @@ def main():
     inc20 = (fl_pos["rel_vol_change"] >= 0.20).astype(int).values
     either_recip = ((fl_pos["rel_vol_change"] <= -0.30) | (fl_pos["rel_vol_change"] >= 0.20)).astype(int).values
 
+    dec30_df = fl_pos[fl_pos["rel_vol_change"] <= -0.30]
+    inc20_df = fl_pos[fl_pos["rel_vol_change"] >= 0.20]
+
     recip_res = {
         "n_first_last_positive": int(len(fl_pos)),
-        "dec_30pct": {"n": int(dec30.sum()), "prop": boot_ci(dec30)[0], "ci95": list(boot_ci(dec30)[1:])},
-        "inc_20pct": {"n": int(inc20.sum()), "prop": boot_ci(inc20)[0], "ci95": list(boot_ci(inc20)[1:])},
+        "dec_30pct": {
+            "n": int(dec30.sum()),
+            "prop": boot_ci(dec30)[0],
+            "ci95": list(boot_ci(dec30)[1:]),
+            "median_abs_delta_ml": float(dec30_df["delta_vol_ml"].median()),
+            "iqr_abs_delta_ml": [float(dec30_df["delta_vol_ml"].quantile(0.25)), float(dec30_df["delta_vol_ml"].quantile(0.75))],
+        },
+        "inc_20pct": {
+            "n": int(inc20.sum()),
+            "prop": boot_ci(inc20)[0],
+            "ci95": list(boot_ci(inc20)[1:]),
+            "median_abs_delta_ml": float(inc20_df["delta_vol_ml"].median()),
+            "iqr_abs_delta_ml": [float(inc20_df["delta_vol_ml"].quantile(0.25)), float(inc20_df["delta_vol_ml"].quantile(0.75))],
+        },
         "either_dec30_or_inc20": {"n": int(either_recip.sum()), "prop": boot_ci(either_recip)[0], "ci95": list(boot_ci(either_recip)[1:])},
     }
 
@@ -146,8 +161,12 @@ def main():
     acq_res = {}
     for name, sub in [
         ("same_radionuclide", fl_pos[fl_pos["same_radionuclide"]]),
-        ("same_scanner", fl_pos[fl_pos["same_scanner"]]),
-        ("same_rad_and_scanner", fl_pos[fl_pos["same_rad_and_scanner"]]),
+        ("same_scanner_model", fl_pos[fl_pos["same_scanner_model"]]),
+        ("same_rad_and_scanner_model", fl_pos[fl_pos["same_rad_and_scanner_model"]]),
+        ("interval_le_180d", fl_pos[fl_pos["elapsed_days"] <= 180]),
+        ("interval_gt_180d", fl_pos[fl_pos["elapsed_days"] > 180]),
+        ("baseline_lt_10ml", fl_pos[fl_pos["first_vol_ml"] < 10.0]),
+        ("baseline_ge_10ml", fl_pos[fl_pos["first_vol_ml"] >= 10.0]),
     ]:
         arr = ((sub["rel_vol_change"] <= -0.30) | (sub["rel_vol_change"] >= 0.20)).astype(int).values
         e, lo, hi = boot_ci(arr)
@@ -157,9 +176,11 @@ def main():
     rho_abs, p_abs = stats.spearmanr(fl_pos["elapsed_days"], fl_pos["delta_vol_ml"].abs())
     rho_rel, p_rel = stats.spearmanr(fl_pos["elapsed_days"], fl_pos["rel_vol_change"].abs())
     interval_res = {
-        "median_days": float(fl_pos["elapsed_days"].median()),
-        "iqr_days": [float(fl_pos["elapsed_days"].quantile(0.25)), float(fl_pos["elapsed_days"].quantile(0.75))],
-        "range_days": [float(fl_pos["elapsed_days"].min()), float(fl_pos["elapsed_days"].max())],
+        "first_last_median_days": float(fl_pos["elapsed_days"].median()),
+        "first_last_iqr_days": [float(fl_pos["elapsed_days"].quantile(0.25)), float(fl_pos["elapsed_days"].quantile(0.75))],
+        "first_last_range_days": [float(fl_pos["elapsed_days"].min()), float(fl_pos["elapsed_days"].max())],
+        "consecutive_pair_median_days": float(consec_df["days"].median()),
+        "consecutive_pair_iqr_days": [float(consec_df["days"].quantile(0.25)), float(consec_df["days"].quantile(0.75))],
         "spearman_days_vs_abs_delta_rho": float(rho_abs),
         "spearman_days_vs_abs_delta_p": float(p_abs),
         "spearman_days_vs_abs_rel_rho": float(rho_rel),
