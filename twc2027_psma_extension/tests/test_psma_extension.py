@@ -78,9 +78,15 @@ def test_subsampling_can_double_apparent_dz_and_complete_sampling_recovers():
 def test_scan_and_patient_csv_integrity():
     scan_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_scan_level.csv")
     pat_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_patient_baseline.csv")
+    long_df = pd.read_csv(EXT_DIR / "data" / "processed" / "tcia_psma_longitudinal_patients.csv")
     assert len(scan_df) == 597
     assert len(pat_df) == 378
     assert pat_df["PatientID"].nunique() == 378
+    assert scan_df["pet_radionuclide"].notna().all()
+    assert (scan_df["pet_radionuclide"] == "18F").sum() == 369
+    assert (scan_df["pet_radionuclide"] == "68Ga").sum() == 228
+    assert int(long_df["same_radionuclide"].sum()) == 123
+    assert (EXT_DIR / "submission" / "TWC2027_Recommended_Abstract.pdf").is_file()
 
 
 def test_abstracts_and_deliverables_exist_and_conform():
