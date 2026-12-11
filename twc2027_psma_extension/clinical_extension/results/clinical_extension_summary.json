@@ -1,0 +1,89 @@
+{
+  "recip_informed_first_last": {
+    "n_first_last_positive": 140,
+    "dec_30pct": {
+      "n": 40,
+      "prop": 0.2857142857142857,
+      "ci95": [
+        0.20714285714285716,
+        0.36428571428571427
+      ]
+    },
+    "inc_20pct": {
+      "n": 69,
+      "prop": 0.4928571428571429,
+      "ci95": [
+        0.40714285714285714,
+        0.5714285714285714
+      ]
+    },
+    "either_dec30_or_inc20": {
+      "n": 109,
+      "prop": 0.7785714285714286,
+      "ci95": [
+        0.7142857142857143,
+        0.8428571428571429
+      ]
+    }
+  },
+  "acquisition_consistency": {
+    "same_radionuclide": {
+      "n": 111,
+      "either_dec30_or_inc20_n": 84,
+      "prop": 0.7567567567567568,
+      "ci95": [
+        0.6756756756756757,
+        0.8378378378378378
+      ]
+    },
+    "same_scanner": {
+      "n": 92,
+      "either_dec30_or_inc20_n": 78,
+      "prop": 0.8478260869565217,
+      "ci95": [
+        0.7717391304347826,
+        0.9130434782608695
+      ]
+    },
+    "same_rad_and_scanner": {
+      "n": 74,
+      "either_dec30_or_inc20_n": 62,
+      "prop": 0.8378378378378378,
+      "ci95": [
+        0.7567567567567568,
+        0.918918918918919
+      ]
+    }
+  },
+  "imaging_intervals": {
+    "median_days": 156.0,
+    "iqr_days": [
+      133.0,
+      387.75
+    ],
+    "range_days": [
+      81.0,
+      2338.0
+    ],
+    "spearman_days_vs_abs_delta_rho": -0.39985653840125657,
+    "spearman_days_vs_abs_delta_p": 9.855080286616262e-07,
+    "spearman_days_vs_abs_rel_rho": 0.15380864018639756,
+    "spearman_days_vs_abs_rel_p": 0.06961855932516704
+  },
+  "consecutive_pairs": {
+    "total_pairs": 219,
+    "both_pos_pairs": 165,
+    "either_dec30_or_inc20_n": 125,
+    "cluster_prop": 0.7575757575757576,
+    "cluster_ci95": [
+      0.6911223344556677,
+      0.8224528228624679
+    ]
+  },
+  "trajectories_ge3_scans": {
+    "n_patients": 26,
+    "n_direction_reversals": 13,
+    "n_fl_quiet_with_intermediate_shift": 0,
+    "median_peak_to_trough_ml": 8.08662280183875
+  }
+}
