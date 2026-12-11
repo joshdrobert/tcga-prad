@@ -1,47 +1,60 @@
 {
   "measurement_error_table": [
     {
-      "Error_Pct": 5,
+      "Gaussian_SD_Pct": 5,
       "Systematic_Disagree_Pct": 0.0,
-      "Independent_MC_Disagree_Pct": 5.7,
-      "Independent_MC_CI_Low": 2.9,
-      "Independent_MC_CI_High": 8.6,
-      "Opposing_WorstCase_Disagree_Pct": 20.0
+      "Independent_MC_Mean_Disagree_Pct": 5.7,
+      "MC_Sim_Interval_Low": 2.9,
+      "MC_Sim_Interval_High": 8.6,
+      "Opposing_Down_Disagree_Pct": 11.4,
+      "Opposing_Up_Disagree_Pct": 8.6,
+      "Either_Opposing_Extreme_Disagree_Pct": 20.0
     },
     {
-      "Error_Pct": 10,
+      "Gaussian_SD_Pct": 10,
       "Systematic_Disagree_Pct": 0.0,
-      "Independent_MC_Disagree_Pct": 10.4,
-      "Independent_MC_CI_Low": 6.4,
-      "Independent_MC_CI_High": 15.0,
-      "Opposing_WorstCase_Disagree_Pct": 34.3
+      "Independent_MC_Mean_Disagree_Pct": 10.4,
+      "MC_Sim_Interval_Low": 6.4,
+      "MC_Sim_Interval_High": 15.0,
+      "Opposing_Down_Disagree_Pct": 19.3,
+      "Opposing_Up_Disagree_Pct": 15.0,
+      "Either_Opposing_Extreme_Disagree_Pct": 34.3
     },
     {
-      "Error_Pct": 15,
+      "Gaussian_SD_Pct": 15,
       "Systematic_Disagree_Pct": 0.0,
-      "Independent_MC_Disagree_Pct": 14.5,
-      "Independent_MC_CI_Low": 9.6,
-      "Independent_MC_CI_High": 20.0,
-      "Opposing_WorstCase_Disagree_Pct": 45.0
+      "Independent_MC_Mean_Disagree_Pct": 14.5,
+      "MC_Sim_Interval_Low": 9.6,
+      "MC_Sim_Interval_High": 20.0,
+      "Opposing_Down_Disagree_Pct": 28.6,
+      "Opposing_Up_Disagree_Pct": 18.6,
+      "Either_Opposing_Extreme_Disagree_Pct": 45.0
     },
     {
-      "Error_Pct": 20,
+      "Gaussian_SD_Pct": 20,
       "Systematic_Disagree_Pct": 0.0,
-      "Independent_MC_Disagree_Pct": 18.4,
-      "Independent_MC_CI_Low": 12.9,
-      "Independent_MC_CI_High": 23.6,
-      "Opposing_WorstCase_Disagree_Pct": 50.7
+      "Independent_MC_Mean_Disagree_Pct": 18.4,
+      "MC_Sim_Interval_Low": 12.9,
+      "MC_Sim_Interval_High": 23.6,
+      "Opposing_Down_Disagree_Pct": 33.6,
+      "Opposing_Up_Disagree_Pct": 26.4,
+      "Either_Opposing_Extreme_Disagree_Pct": 50.7
     },
     {
-      "Error_Pct": 30,
+      "Gaussian_SD_Pct": 30,
       "Systematic_Disagree_Pct": 0.0,
-      "Independent_MC_Disagree_Pct": 24.9,
-      "Independent_MC_CI_Low": 19.3,
-      "Independent_MC_CI_High": 31.4,
-      "Opposing_WorstCase_Disagree_Pct": 63.6
+      "Independent_MC_Mean_Disagree_Pct": 24.9,
+      "MC_Sim_Interval_Low": 19.3,
+      "MC_Sim_Interval_High": 31.4,
+      "Opposing_Down_Disagree_Pct": 47.9,
+      "Opposing_Up_Disagree_Pct": 37.9,
+      "Either_Opposing_Extreme_Disagree_Pct": 63.6
     }
   ],
-  "perturbation_n_patients": 20,
-  "median_dice_1vox_dilation": 0.639,
-  "median_dice_omit_05ml": 0.998
+  "perturbation_cohort_n": 20,
+  "median_dice_dil4mm": 0.766,
+  "median_dice_omit05ml": 0.998,
+  "disagree_consistent_dil4mm_n": 1,
+  "disagree_differential_dil4mm_n": 7,
+  "disagree_consistent_omit05ml_n": 1
 }
