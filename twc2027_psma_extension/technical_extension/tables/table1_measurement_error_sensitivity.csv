@@ -1,0 +1,6 @@
+Error_Pct,Systematic_Disagree_Pct,Independent_MC_Disagree_Pct,Independent_MC_CI_Low,Independent_MC_CI_High,Opposing_WorstCase_Disagree_Pct
+5,0.0,5.7,2.9,8.6,20.0
+10,0.0,10.4,6.4,15.0,34.3
+15,0.0,14.5,9.6,20.0,45.0
+20,0.0,18.4,12.9,23.6,50.7
+30,0.0,24.9,19.3,31.4,63.6
