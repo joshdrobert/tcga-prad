@@ -1,0 +1,173 @@
+{
+  "boundary_proximity": {
+    "within_2.5pp_n": 10,
+    "within_5pp_n": 16,
+    "within_10pp_n": 30,
+    "within_20pp_n": 51,
+    "median_dist_pp": 29.0
+  },
+  "correlated_errors": [
+    {
+      "SD_Pct": 10,
+      "Rho": 0.0,
+      "Mean_Disagree_Pct": 10.1,
+      "Sim_Int_Low": 6.4,
+      "Sim_Int_High": 14.3
+    },
+    {
+      "SD_Pct": 10,
+      "Rho": 0.25,
+      "Mean_Disagree_Pct": 9.2,
+      "Sim_Int_Low": 5.7,
+      "Sim_Int_High": 13.6
+    },
+    {
+      "SD_Pct": 10,
+      "Rho": 0.5,
+      "Mean_Disagree_Pct": 7.7,
+      "Sim_Int_Low": 4.3,
+      "Sim_Int_High": 11.4
+    },
+    {
+      "SD_Pct": 10,
+      "Rho": 0.75,
+      "Mean_Disagree_Pct": 5.9,
+      "Sim_Int_Low": 2.9,
+      "Sim_Int_High": 9.3
+    },
+    {
+      "SD_Pct": 10,
+      "Rho": 1.0,
+      "Mean_Disagree_Pct": 0.0,
+      "Sim_Int_Low": 0.0,
+      "Sim_Int_High": 0.0
+    },
+    {
+      "SD_Pct": 20,
+      "Rho": 0.0,
+      "Mean_Disagree_Pct": 18.3,
+      "Sim_Int_Low": 12.9,
+      "Sim_Int_High": 24.3
+    },
+    {
+      "SD_Pct": 20,
+      "Rho": 0.25,
+      "Mean_Disagree_Pct": 16.4,
+      "Sim_Int_Low": 11.4,
+      "Sim_Int_High": 22.1
+    },
+    {
+      "SD_Pct": 20,
+      "Rho": 0.5,
+      "Mean_Disagree_Pct": 14.0,
+      "Sim_Int_Low": 9.3,
+      "Sim_Int_High": 19.3
+    },
+    {
+      "SD_Pct": 20,
+      "Rho": 0.75,
+      "Mean_Disagree_Pct": 10.6,
+      "Sim_Int_Low": 6.4,
+      "Sim_Int_High": 15.0
+    },
+    {
+      "SD_Pct": 20,
+      "Rho": 1.0,
+      "Mean_Disagree_Pct": 0.0,
+      "Sim_Int_Low": 0.0,
+      "Sim_Int_High": 0.0
+    }
+  ],
+  "full_cohort_perturbations": [
+    {
+      "Perturbation": "dilate_2mm",
+      "Median_Dice": 0.893,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 13,
+      "Consistent_Disagree_Pct": 9.3,
+      "Differential_FU_Disagree_N": 22,
+      "Differential_FU_Disagree_Pct": 15.7
+    },
+    {
+      "Perturbation": "dilate_4mm",
+      "Median_Dice": 0.764,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 21,
+      "Consistent_Disagree_Pct": 15.0,
+      "Differential_FU_Disagree_N": 44,
+      "Differential_FU_Disagree_Pct": 31.4
+    },
+    {
+      "Perturbation": "dilate_6mm",
+      "Median_Dice": 0.467,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 20,
+      "Consistent_Disagree_Pct": 14.3,
+      "Differential_FU_Disagree_N": 64,
+      "Differential_FU_Disagree_Pct": 45.7
+    },
+    {
+      "Perturbation": "erode_2mm",
+      "Median_Dice": 0.866,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 13,
+      "Consistent_Disagree_Pct": 9.3,
+      "Differential_FU_Disagree_N": 27,
+      "Differential_FU_Disagree_Pct": 19.3
+    },
+    {
+      "Perturbation": "erode_4mm",
+      "Median_Dice": 0.608,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 26,
+      "Consistent_Disagree_Pct": 18.6,
+      "Differential_FU_Disagree_N": 56,
+      "Differential_FU_Disagree_Pct": 40.0
+    },
+    {
+      "Perturbation": "erode_6mm",
+      "Median_Dice": 0.137,
+      "Zero_Baseline_Excluded": 8,
+      "Consistent_Evaluable_N": 132,
+      "Consistent_Disagree_N": 32,
+      "Consistent_Disagree_Pct": 24.2,
+      "Differential_FU_Disagree_N": 92,
+      "Differential_FU_Disagree_Pct": 65.7
+    },
+    {
+      "Perturbation": "omit_0.1ml",
+      "Median_Dice": 1.0,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 0,
+      "Consistent_Disagree_Pct": 0.0,
+      "Differential_FU_Disagree_N": 0,
+      "Differential_FU_Disagree_Pct": 0.0
+    },
+    {
+      "Perturbation": "omit_0.5ml",
+      "Median_Dice": 0.998,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 3,
+      "Consistent_Disagree_Pct": 2.1,
+      "Differential_FU_Disagree_N": 3,
+      "Differential_FU_Disagree_Pct": 2.1
+    },
+    {
+      "Perturbation": "omit_1.0ml",
+      "Median_Dice": 0.986,
+      "Zero_Baseline_Excluded": 0,
+      "Consistent_Evaluable_N": 140,
+      "Consistent_Disagree_N": 3,
+      "Consistent_Disagree_Pct": 2.1,
+      "Differential_FU_Disagree_N": 7,
+      "Differential_FU_Disagree_Pct": 5.0
+    }
+  ]
+}

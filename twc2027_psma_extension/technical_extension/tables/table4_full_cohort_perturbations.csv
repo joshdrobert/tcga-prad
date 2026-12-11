@@ -1,0 +1,10 @@
+Perturbation,Median_Dice,Zero_Baseline_Excluded,Consistent_Evaluable_N,Consistent_Disagree_N,Consistent_Disagree_Pct,Differential_FU_Disagree_N,Differential_FU_Disagree_Pct
+dilate_2mm,0.893,0,140,13,9.3,22,15.7
+dilate_4mm,0.764,0,140,21,15.0,44,31.4
+dilate_6mm,0.467,0,140,20,14.3,64,45.7
+erode_2mm,0.866,0,140,13,9.3,27,19.3
+erode_4mm,0.608,0,140,26,18.6,56,40.0
+erode_6mm,0.137,8,132,32,24.2,92,65.7
+omit_0.1ml,1.0,0,140,0,0.0,0,0.0
+omit_0.5ml,0.998,0,140,3,2.1,3,2.1
+omit_1.0ml,0.986,0,140,3,2.1,7,5.0
