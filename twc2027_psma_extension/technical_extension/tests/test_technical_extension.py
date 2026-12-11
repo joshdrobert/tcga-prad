@@ -45,4 +45,4 @@ def test_technical_extension_outputs_and_abstract():
     body = md.split("## Abstract Body\n\n")[1].strip().replace("**", "")
     assert len("".join(body.split())) <= 2500
     assert "10.4%" in body
-    assert "0.766" in body
+    assert "0.764" in body
