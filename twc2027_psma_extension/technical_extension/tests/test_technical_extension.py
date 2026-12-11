@@ -46,8 +46,9 @@ def test_technical_extension_outputs_and_abstract():
     md = (TECH_DIR / "TWC2027_Technical_Extension_Abstract.md").read_text()
     body = md.split("## Abstract Body\n\n")[1].strip().replace("**", "")
     assert len("".join(body.split())) <= 2500
-    assert "10.4%" in body
-    assert "0.764" in body
+    assert "10.1%" in body
+    assert "42.4%" in body
+    assert (TECH_DIR / "figures" / "fig2_representative_patients_mip.png").is_file()
 
 
 def test_full_cohort_erosion_omission_empty_and_patient_csv():
