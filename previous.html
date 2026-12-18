@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TCGA-PRAD Research Explorer | Endpoint Harmonization & Molecular Benchmark</title>
+  <meta name="description" content="Research platform for TCGA-PRAD longitudinal recurrence endpoint harmonization, predictor chronology audit, and paired transcriptomic benchmarking.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="header-badge">ONCOLOGY INFORMATICS V3 (CLINICAL VALIDITY)</div>
+        <h1>TCGA-PRAD Recurrence Benchmark & Predictor Chronology Audit</h1>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/joshdrobert/tcga-prad" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Repository
+        </a>
+        <a href="./" class="btn btn-secondary">View release comparison</a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Navigation Sidebar -->
+      <nav class="sidebar">
+        <div class="sidebar-section-label">ANALYSIS SECTIONS</div>
+        <ul class="nav-list">
+          <li><button class="nav-item active" data-tab="overview">Executive Summary</button></li>
+          <li><button class="nav-item" data-tab="cohort">Cohort Architecture</button></li>
+          <li><button class="nav-item" data-tab="cbioportal">cBioPortal Concordance</button></li>
+          <li><button class="nav-item" data-tab="chronology">Predictor Chronology</button></li>
+          <li><button class="nav-item" data-tab="models">Primary Paired Models</button></li>
+          <li><button class="nav-item" data-tab="survival">Survival Analysis (RFS)</button></li>
+          <li><button class="nav-item" data-tab="reproducibility">Reproducibility & Methods</button></li>
+          <li><button class="nav-item" data-tab="integrity">Integrity & Limitations</button></li>
+        </ul>
+
+        <div class="sidebar-audit-box">
+          <div class="audit-title">Audited Cohort Tiers</div>
+          <div class="audit-row"><span>Primary Definitive:</span><strong>261 Patients</strong></div>
+          <div class="audit-row"><span>Definitive Events:</span><strong>70 (26.8%)</strong></div>
+          <div class="audit-row"><span>Double Negatives:</span><strong>191 (73.2%)</strong></div>
+          <div class="audit-row"><span>Second Primaries:</span><strong class="text-alert">2 (Separated)</strong></div>
+          <div class="audit-row"><span>Paired Molecular:</span><strong>187 Patients</strong></div>
+          <div class="audit-row"><span>Strict Survival:</span><strong>248 Patients</strong></div>
+          <div class="audit-row"><span>Exploratory Survival:</span><strong>294 Patients</strong></div>
+          <div class="audit-row"><span>Survival Excluded:</span><strong class="text-alert">20 (13 undated)</strong></div>
+        </div>
+      </nav>
+
+      <!-- Main Content Views -->
+      <main class="content-viewport">
+
+        <!-- Tab 1: Overview -->
+        <section id="tab-overview" class="view-panel active">
+          <div class="panel-header">
+            <h2>Executive Scientific Summary</h2>
+            <p class="lead">Systematic investigation of endpoint harmonization, longitudinal XML parsing, clinical predictor chronology, and transcriptomic prognostic value in the TCGA prostate adenocarcinoma benchmark.</p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Primary Definitive Cohort</span>
+              <span class="kpi-value">261</span>
+              <span class="kpi-sub">70 Positive / 191 Double-Negative</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Paired Molecular N</span>
+              <span class="kpi-value">187</span>
+              <span class="kpi-sub">44 Events / 143 Non-Events</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pure Clinical AUROC</span>
+              <span class="kpi-value">0.710</span>
+              <span class="kpi-sub">Age, T-Stage, N-Stage, Gleason</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Paired ΔAUROC (Clin+RNA)</span>
+              <span class="kpi-value">-0.008</span>
+              <span class="kpi-sub">95% CI: [-0.073, +0.056]</span>
+            </div>
+          </div>
+
+          <div class="editorial-card">
+            <h3>Primary Research Question</h3>
+            <p>Can open GDC clinical XML supplements and bulk RNA sequencing in TCGA-PRAD support reliable, transportable prediction of prostate cancer recurrence, and how do endpoint ambiguity, predictor chronology, and missingness affect benchmark validity?</p>
+
+            <div class="callout callout-note">
+              <h4>Key Scientific Findings</h4>
+              <p>1. <strong>Primary Paired Molecular Benchmark (n=187):</strong> On identical participants, pure baseline clinical staging achieved an AUROC of 0.710 (95% CI: 0.621–0.791), Brier score of 0.1673 (95% CI: 0.1366–0.2018), and calibration slope of 0.756, whereas adding the 13-gene expression panel yielded 0.703 (95% CI: 0.605–0.792), Brier score of 0.1672 (95% CI: 0.1329–0.2057), and calibration slope of 0.511 (paired ΔAUROC: -0.008, 95% CI: [-0.073, +0.056]; paired ΔBrier: -0.0001, 95% CI: [-0.0198, +0.0199]). The molecular panel provided no statistically significant incremental discrimination or Brier score improvement, while compressing the calibration slope from 0.756 to 0.511.</p>
+              <p>2. <strong>Predictor Chronology & Landmark Setting:</strong> Follow-up is indexed from initial diagnostic biopsy (Day 0 for 97.1% of patients [305/314; 98.1% of 311 patients with non-missing diagnostic method]), while surgical pathology and RNA sequencing are landmarked post-radical prostatectomy with an unmeasured biopsy-to-surgery interval. The XML <code>psa_value</code> was measured at a median of 511.0 days post-initial diagnosis (271 of 276 values post-baseline), representing post-treatment surveillance monitoring rather than pre-operative baseline PSA, and was strictly excluded from baseline Cox survival models.</p>
+              <p>3. <strong>Endpoint Concordance & Second Primary Separation:</strong> Biochemical recurrence agreed 100.0% (269/269) with cBioPortal, while disease-free survival agreed in 92.3% (239/259), uncovering 20 patients with XML-documented recurrence labeled DiseaseFree in cBioPortal. Two patients with non-prostatic new primary tumors (TCGA-CH-5791, TCGA-HC-7080) were adjudicated and separated from prostate recurrence.</p>
+              <p>4. <strong>Survival Analysis from Initial Diagnosis:</strong> In continuous-time survival analysis from initial diagnosis, median recurrence-free survival was not reached in any cohort. Strict primary sensitivity analysis withholding 7 unverified contradictory BCR dates (n=248, 57 dated events, 191 double-negatives) showed an out-of-fold Cox concordance of 0.672 (apparent 0.701; 1-yr RFS: 88.1%, 5-yr RFS: 65.3%), compared with 0.670 when admitting 46 asymmetric records (n=294). Permissive sensitivity benchmarking (admitting 7 unverified dates; n=255 and n=301, 64 dated events) achieved out-of-fold concordance of 0.649 and 0.646. Time origin is explicitly indexed to initial pathologic diagnosis.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Cohort Architecture -->
+        <section id="tab-cohort" class="view-panel">
+          <div class="panel-header">
+            <h2>Cohort Architecture & Attrition Flow</h2>
+            <p class="lead">Tracking data provenance and patient allocation across definitive, exploratory, and survival tiers.</p>
+          </div>
+
+          <div class="attrition-diagram">
+            <div class="flow-node">
+              <span class="flow-step">1. GDC Primary PRAD Cases</span>
+              <span class="flow-count">500 Patients</span>
+              <span class="flow-desc">Total public cases in Genomic Data Commons portal</span>
+            </div>
+            <div class="flow-arrow">↓ Longitudinal Clinical XML Reconstruction (336 Forms)</div>
+            <div class="flow-node highlight">
+              <span class="flow-step">2. Parsed Clinical XML Cohort</span>
+              <span class="flow-count">314 Patients</span>
+              <span class="flow-desc">Verified open clinical XML files with surgical pathology & follow-up</span>
+            </div>
+            <div class="flow-split">
+              <div class="flow-branch">
+                <span class="branch-label">Primary Definitive Prostate-Specific Cohort</span>
+                <span class="branch-count">261 Patients</span>
+                <span class="branch-desc">70 Documented Positives + 191 Documented Double-Negatives</span>
+              </div>
+              <div class="flow-branch alert">
+                <span class="branch-label">Excluded / Separated from Primary Binary</span>
+                <span class="branch-count">53 Patients</span>
+                <span class="branch-desc">2 Second Primaries + 46 Asymmetric Surveillance + 5 Fully Indeterminate</span>
+              </div>
+            </div>
+            <div class="flow-split" style="margin-top: 1rem;">
+              <div class="flow-branch">
+                <span class="branch-label">Paired Molecular Subset</span>
+                <span class="branch-count">187 Patients</span>
+                <span class="branch-desc">44 Positives + 143 Double-Negatives with Complete RNA-seq</span>
+              </div>
+              <div class="flow-branch">
+                <span class="branch-label">Strict Continuous Survival Cohort</span>
+                <span class="branch-count">248 Patients</span>
+                <span class="branch-desc">57 Dated Events + 191 Double-Negative Censored (n=255 in Permissive)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container" style="margin-top: 2rem;">
+            <h3>Cohort Inclusion Breakdown</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cohort Definition</th>
+                  <th>Primary Definitive (n=261)</th>
+                  <th>Paired Molecular (n=187)</th>
+                  <th>Strict Survival (n=248)</th>
+                  <th>Exploratory Survival (n=294)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Documented Recurrence Events</strong></td>
+                  <td>70</td>
+                  <td>44</td>
+                  <td>57 (dated)</td>
+                  <td>57 (dated)</td>
+                </tr>
+                <tr>
+                  <td><strong>Documented Double-Negatives</strong></td>
+                  <td>191</td>
+                  <td>143</td>
+                  <td>191</td>
+                  <td>191</td>
+                </tr>
+                <tr>
+                  <td><strong>Asymmetric Surveillance Cases</strong></td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>46 (included as non-events)</td>
+                </tr>
+                <tr>
+                  <td><strong>Second Primary Malignancies</strong></td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                </tr>
+                <tr>
+                  <td><strong>Fully Indeterminate Cases</strong></td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                  <td>0 (excluded)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+                <tr>
+                  <td><strong>Documented Double-Negative Non-Events</strong></td>
+                  <td>191</td>
+                  <td>143</td>
+                  <td>191</td>
+                  <td>191</td>
+                </tr>
+                <tr>
+                  <td><strong>Asymmetric Surveillance Records</strong></td>
+                  <td>Excluded (46)</td>
+                  <td>Excluded (37)</td>
+                  <td>Excluded (46)</td>
+                  <td>Admitted (46)</td>
+                </tr>
+                <tr>
+                  <td><strong>Second Non-Prostatic Primaries</strong></td>
+                  <td>Separated (2)</td>
+                  <td>Separated (1)</td>
+                  <td>Excluded (2)</td>
+                  <td>Excluded (2)</td>
+                </tr>
+                <tr>
+                  <td><strong>Undated Recurrence Events</strong></td>
+                  <td>Included (6)</td>
+                  <td>Included (4)</td>
+                  <td>Excluded (6)</td>
+                  <td>Excluded (6)</td>
+                </tr>
+                <tr>
+                  <td><strong>Fully Indeterminate Records</strong></td>
+                  <td>Excluded (5)</td>
+                  <td>Excluded (3)</td>
+                  <td>Excluded (5)</td>
+                  <td>Excluded (5)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 3: cBioPortal Concordance -->
+        <section id="tab-cbioportal" class="view-panel">
+          <div class="panel-header">
+            <h2>cBioPortal Endpoint Cross-Check</h2>
+            <p class="lead">Discrepancy audit between local longitudinal XML curation and published portal indicators.</p>
+          </div>
+
+          <div class="grid-2col">
+            <div class="card">
+              <h3>Multi-Definition Concordance Summary</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Comparison Definition</th>
+                    <th>Matched N</th>
+                    <th>Agreement</th>
+                    <th>Discordant Cases</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td><strong>BCR-to-BCR Specificity</strong></td>
+                    <td>269</td>
+                    <td><strong>100.0%</strong></td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Primary Definitive Recurrence vs cBio DFS</strong></td>
+                    <td>259</td>
+                    <td>92.3%</td>
+                    <td>20 (Local positive, cBio negative)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Exploratory Composite vs cBio DFS</strong></td>
+                    <td>304</td>
+                    <td>93.4%</td>
+                    <td>20 (Local positive, cBio negative)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Historical Benchmark (Local Composite vs cBio BCR)</strong></td>
+                    <td>269</td>
+                    <td>89.2%</td>
+                    <td>29 (Local positive, cBio negative)</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="callout callout-note" style="margin-top: 1rem;">
+                <p>When evaluated strictly on biochemical recurrence, local XML curation matches cBioPortal with 100.0% concordance (269/269). The 20 discrepancies in Disease-Free Survival represent patients with XML follow-up new tumor events or secondary progressions not indexed as disease events in cBioPortal's primary DFS attribute.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Discordance Root-Cause Analysis</h3>
+              <ul class="reason-list">
+                <li>
+                  <strong>Biochemical Recurrence Harmonization:</strong>
+                  <span>Both sources extract identical BCR indicators when XML follow-up forms explicitly document PSA elevation (>0.2 ng/mL).</span>
+                </li>
+                <li>
+                  <strong>New Tumor Events (NTE):</strong>
+                  <span>cBioPortal DFS status did not consistently ingest secondary locoregional recurrences, distant metastases, or post-hormone therapy progressions documented in later clinical XML updates.</span>
+                </li>
+                <li>
+                  <strong>Second Primary Malignancies:</strong>
+                  <span>Two patients (TCGA-CH-5791, TCGA-HC-7080) developed second non-prostatic malignancies; our clinical audit separates these from prostate recurrence.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Predictor Chronology -->
+        <section id="tab-chronology" class="view-panel">
+          <div class="panel-header">
+            <h2>Clinical Predictor Chronology & Immortal Time Risk</h2>
+            <p class="lead">Auditing biomarker measurement timing relative to initial pathologic diagnosis.</p>
+          </div>
+
+          <div class="card">
+            <h3>Predictor Measurement Timeline</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Predictor Variable</th>
+                  <th>Clinical Phase</th>
+                  <th>Timing Relative to Initial Diagnosis</th>
+                  <th>Immortal Time / Surveillance Risk Assessment</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Age at Initial Diagnosis</strong></td>
+                  <td>Pre-operative / Baseline</td>
+                  <td>Day 0 (Initial Biopsy Diagnosis)</td>
+                  <td>None (strictly baseline demographic)</td>
+                </tr>
+                <tr>
+                  <td><strong>Pathologic T-Stage</strong></td>
+                  <td>Peri-operative Pathology</td>
+                  <td>Day 0 (Prostatectomy Specimen)</td>
+                  <td>None (histopathologic evaluation at surgical resection)</td>
+                </tr>
+                <tr>
+                  <td><strong>Pathologic N-Stage</strong></td>
+                  <td>Peri-operative Pathology</td>
+                  <td>Day 0 (Lymphadenectomy)</td>
+                  <td>None (histopathologic evaluation of dissected nodes)</td>
+                </tr>
+                <tr>
+                  <td><strong>Gleason Score</strong></td>
+                  <td>Peri-operative Pathology</td>
+                  <td>Day 0 (Biopsy / Resection Specimen)</td>
+                  <td>None (histopathologic grade sum)</td>
+                </tr>
+                <tr>
+                  <td><strong>RNA Expression Panel (13 Genes)</strong></td>
+                  <td>Peri-operative Tissue</td>
+                  <td>Day 0 (Resected Tumor)</td>
+                  <td>None (bulk RNA-seq performed on frozen resected primary tissue)</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>psa_value (XML tag)</strong></td>
+                  <td>Post-operative Surveillance</td>
+                  <td class="text-alert">Median: 511.0 Days (IQR: 191 – 909)</td>
+                  <td class="text-alert">High risk if used as baseline: 271 of 276 values recorded >0 days post-diagnosis (surveillance monitoring). Strictly excluded from baseline Cox models.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 5: Model Validation -->
+        <section id="tab-models" class="view-panel">
+          <div class="panel-header">
+            <h2>Primary Paired Model Benchmark</h2>
+            <p class="lead">Evaluating the incremental value of the 13-gene transcriptomic panel on strictly matched participants.</p>
+          </div>
+
+          <div class="grid-2col">
+            <div class="card">
+              <h3>Paired Complete-Case Validation (n=187)</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Model Specification</th>
+                    <th>AUROC</th>
+                    <th>95% CI</th>
+                    <th>Brier Score</th>
+                    <th>Calibration Slope</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Pure Baseline Clinical (Age, T, N, Gleason)</strong></td>
+                    <td><strong>0.710</strong></td>
+                    <td>[0.621 – 0.791]</td>
+                    <td>0.167</td>
+                    <td>0.756</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td><strong>Clinical + 13-Gene Expression Panel</strong></td>
+                    <td>0.703</td>
+                    <td>[0.605 – 0.792]</td>
+                    <td>0.167</td>
+                    <td>0.511</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Paired Difference (ΔAUROC / ΔBrier)</strong></td>
+                    <td colspan="4"><strong>ΔAUROC = -0.008</strong> (95% CI: [-0.073, +0.056]) | <strong>ΔBrier = -0.0001</strong> (95% CI: [-0.0198, +0.0199])</td>
+                  </tr>
+                  <tr>
+                    <td>Sensitivity: Clinical + Surveillance PSA</td>
+                    <td>0.696</td>
+                    <td>[0.609 – 0.784]</td>
+                    <td>0.171</td>
+                    <td>0.758</td>
+                  </tr>
+                  <tr>
+                    <td>Sensitivity: Clinical + Surveillance PSA + RNA</td>
+                    <td>0.684</td>
+                    <td>[0.586 – 0.773]</td>
+                    <td>0.171</td>
+                    <td>0.472</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="callout callout-note" style="margin-top: 1rem;">
+                <p>Adding the transcriptomic panel resulted in a slight point estimate decrease of 0.008 in AUROC with paired bootstrap confidence intervals spanning zero. There is no evidence that the 13-gene panel improves discrimination or calibration over standard surgical pathology.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Paired ROC Curves (n=187)</h3>
+              <img src="static/figures/prad_paired_roc.png" alt="Paired ROC Curves" class="chart-img">
+              <p class="table-caption">5-fold cross-validated out-of-fold ROC curves evaluated on identical n=187 patients.</p>
+            </div>
+          </div>
+
+          <div class="grid-2col" style="margin-top: 2rem;">
+            <div class="card">
+              <h3>Calibration Curves</h3>
+              <img src="static/figures/prad_calibration.png" alt="Calibration Curves" class="chart-img">
+              <p class="table-caption">Observed recurrence proportion vs predicted risk across deciles for primary and exploratory models.</p>
+            </div>
+
+            <div class="card">
+              <h3>Historical Benchmark Context (n=314 / n=228)</h3>
+              <p>For historical reproducibility, earlier iterations evaluated models on unadjudicated cohorts where uncertain records were naively mapped to zero:</p>
+              <ul class="reason-list">
+                <li><strong>Historical Full Cohort (n=314):</strong> Clinical AUROC 0.689 vs Imputed RNA AUROC 0.681. Imputation degraded calibration slope from 0.777 to 0.547.</li>
+                <li><strong>Historical Paired (n=228):</strong> Clinical AUROC 0.689 vs RNA AUROC 0.686 (ΔAUROC -0.003, p=0.954).</li>
+                <li><strong>Conclusion:</strong> Whether evaluated on historical unadjudicated (n=228) or definitive adjudicated (n=187) sets, the transcriptomic panel provides zero statistically significant incremental benefit.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Survival Analysis -->
+        <section id="tab-survival" class="view-panel">
+          <div class="panel-header">
+            <h2>Longitudinal Recurrence-Free Survival (RFS)</h2>
+            <p class="lead">Continuous-time survival analysis from initial pathologic diagnosis without postoperative PSA leakage.</p>
+          </div>
+
+          <div class="grid-2col">
+            <div class="card">
+              <h3>Kaplan-Meier Recurrence-Free Survival</h3>
+              <img src="static/figures/prad_km_survival.png" alt="Kaplan Meier RFS" class="chart-img">
+              <div class="stat-callout-row">
+                <div><span>Strict 1-Yr RFS</span><strong>88.1%</strong></div>
+                <div><span>Strict 3-Yr RFS</span><strong>75.2%</strong></div>
+                <div><span>Strict 5-Yr RFS</span><strong>65.3%</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Strict Primary vs Permissive Sensitivity</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Survival Cohort Tier</th>
+                    <th>N</th>
+                    <th>Dated Events</th>
+                    <th>Censored</th>
+                    <th>5-Fold CV C-Index</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td><strong>Strict Primary Sensitivity (Double-Negatives Only)</strong></td>
+                    <td>248</td>
+                    <td>57</td>
+                    <td>191</td>
+                    <td><strong>0.672</strong> (Apparent: 0.701)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Strict Primary Exploratory (Admitting 46 Asymmetric)</strong></td>
+                    <td>294</td>
+                    <td>57</td>
+                    <td>237</td>
+                    <td><strong>0.670</strong> (Apparent: 0.703)</td>
+                  </tr>
+                  <tr>
+                    <td><em>Permissive Sensitivity (Double-Negatives Only)</em></td>
+                    <td>255</td>
+                    <td>64</td>
+                    <td>191</td>
+                    <td>0.649 (Apparent: 0.686)</td>
+                  </tr>
+                  <tr>
+                    <td><em>Permissive Exploratory (Admitting 46 Asymmetric)</em></td>
+                    <td>301</td>
+                    <td>64</td>
+                    <td>237</td>
+                    <td>0.646 (Apparent: 0.688)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="concordance-badge" style="margin-top: 1.5rem;">
+                <span>Proportional Hazards Evaluation (Schoenfeld Rank Test):</span>
+                <strong>Strict: Age p=0.39, Gleason p=0.34 (No statistically significant violation detected, p > 0.05)</strong>
+              </div>
+
+              <div class="callout callout-note" style="margin-top: 1rem;">
+                <h4>Selection Bias Analysis (20 Excluded Patients)</h4>
+                <p>Thirteen undated prostate recurrence events, two second non-prostatic primary cancers, and five fully indeterminate cases were excluded from strict exact-time survival analysis. These 20 patients exhibited 90.0% T3/T4 stage (vs 60.9% in included) and 65.0% documented recurrence (13/20). Excluding undated events slightly enriches the survival cohort with lower-risk cases, making the reported RFS conservative upper bounds.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 7: Reproducibility & Methods -->
+        <section id="tab-reproducibility" class="view-panel">
+          <div class="panel-header">
+            <h2>Reproducibility Protocol & Pipeline Execution</h2>
+            <p class="lead">Fully deterministic pipeline reproducing all tables, figures, and statistical tests.</p>
+          </div>
+
+          <div class="card">
+            <h3>Pipeline Execution Commands</h3>
+            <pre class="code-block"><code># Clone repository
+git clone https://github.com/joshdrobert/tcga-prad.git
+cd tcga-prad
+
+# Install dependencies in isolated virtual environment
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Run longitudinal XML parsing & endpoint reconstruction
+python src/build_recurrence_endpoint.py
+
+# Run cBioPortal cross-check and model validation
+python src/cbioportal_endpoint_crosscheck.py
+python src/run_rigorous_validation.py
+
+# Run comprehensive test suite
+pytest tests/</code></pre>
+          </div>
+
+          <div class="metadata-grid">
+            <div class="meta-item"><span>Primary Binary Endpoint:</span><code>outcome_definitive_recurrence (n=261)</code></div>
+            <div class="meta-item"><span>Paired Molecular Cohort:</span><code>n=187 (44 events, 143 non-events)</code></div>
+            <div class="meta-item"><span>Strict Survival Cohort:</span><code>n=248 (57 dated events, 191 censored; n=255 permissive)</code></div>
+            <div class="meta-item"><span>Time Origin:</span><code>Days from Initial Pathologic Diagnosis</code></div>
+          </div>
+        </section>
+
+        <!-- Tab 8: Integrity & Limitations -->
+        <section id="tab-integrity" class="view-panel">
+          <div class="panel-header">
+            <h2>Research Integrity & Limitations</h2>
+            <p class="lead">This earlier analysis compares locally derived endpoints and molecular models.</p>
+          </div>
+
+          <div class="card alert-card">
+            <h3>Different study populations</h3><p>This benchmark uses a local endpoint definition. The <a href="./">public release comparison</a> examines a different field and uses its own denominator.</p>
+          </div>
+
+          <div class="card">
+            <h3>Key Study Limitations</h3>
+            <ul class="limitations-list">
+              <li><strong>Multi-Center Retrospective Staging:</strong> TCGA tissue samples were acquired from participating medical centers without centralized pathology re-review.</li>
+              <li><strong>Molecular Missingness:</strong> 74 of 261 definitive patients (28.4%) lacked RNA sequencing; models should not be evaluated by naive imputation.</li>
+              <li><strong>Surveillance PSA Measurement Timing:</strong> Follow-up PSA was measured at a median of 511 days post-diagnosis, limiting its utility as a true pre-operative baseline biomarker.</li>
+              <li><strong>External Generalization:</strong> All performance estimates are 5-fold cross-validated internal estimates; independent multi-institutional validation is required before clinical adoption.</li>
+            </ul>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
